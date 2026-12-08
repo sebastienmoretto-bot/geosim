@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barco CTRL — Calculateur de licences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div>
+      <b>CTRL · Calculateur de licences</b>
+      <span>Sorties HD &amp; licences View</span>
+    </div>
+  </div>
+  <label class="project">
+    <span>Projet</span>
+    <input id="projectName" type="text" placeholder="ex. CTRL — Salle de supervision" autocomplete="off">
+  </label>
+  <div class="actions">
+    <button class="btn ghost" data-act="export" title="Enregistrer la configuration dans un fichier">Exporter</button>
+    <label class="btn ghost" title="Ouvrir une configuration enregistrée">Importer<input id="importFile" type="file" accept="application/json,.json" hidden></label>
+    <button class="btn ghost" data-act="reset" title="Repartir d'une configuration d'exemple">Réinitialiser</button>
+    <button class="btn primary" data-act="print">Imprimer / PDF</button>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="config">
+    <section class="section">
+      <div class="sec-head">
+        <h2><span class="dot hd"></span>Postes opérateurs</h2>
+        <button class="btn add" data-act="addPoste">+ Type de poste</button>
+      </div>
+      <div id="postes" class="stack"></div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <h2><span class="dot wall"></span>Murs d'image</h2>
+        <button class="btn add" data-act="addWall">+ Mur d'image</button>
+      </div>
+      <div id="walls" class="stack"></div>
+    </section>
+  </div>
+
+  <aside class="results" id="results"></aside>
+</main>
+
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
