@@ -254,3 +254,7 @@ details.menu > summary::-webkit-details-marker { display: none; }
 .toast { display: flex; align-items: center; gap: 12px; }
 .toast-undo { border: 0; background: transparent; color: var(--hd); font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
 .toast-undo:hover { background: color-mix(in srgb, var(--hd) 12%, transparent); }
+.s-tools { display: flex; gap: 2px; }
+.icon-btn.rot.on { color: var(--hd); background: color-mix(in srgb, var(--hd) 14%, transparent); border-color: color-mix(in srgb, var(--hd) 40%, transparent); }
+.screen .portrait { font-style: normal; font-weight: 500; font-size: 11px; color: var(--hd); margin-left: 4px; }
+.preview { height: 140px; }

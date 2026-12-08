@@ -27,4 +27,7 @@ assert.deepStrictEqual([all.totals.hd, all.totals.view], [18, 38]);
 assert.strictEqual(C.calcPoste({ count: 1, screens: [s(3840, 2160)] }, { w: 3840, h: 2160 }).hdUnit, 1);
 // entrées vides / invalides
 assert.strictEqual(C.calcPoste({ count: '', screens: [s('', '')] }, ref).hdTotal, 0);
+// super ultra-large 5120x1440 = 3,56 -> 4
+assert.strictEqual(C.calcPoste({ count: 1, screens: [s(5120, 1440)] }, ref).hdUnit, 4);
+assert.ok(!C.RESOLUTIONS.some(r => r.w === 5120 && r.h === 2880));
 console.log('OK — tous les tests passent');

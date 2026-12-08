@@ -16,7 +16,7 @@
     { id: 'qhd', label: 'QHD', w: 2560, h: 1440 },
     { id: 'uwqhd', label: 'UW-QHD', w: 3440, h: 1440 },
     { id: 'uhd', label: '4K UHD', w: 3840, h: 2160 },
-    { id: '5k', label: '5K', w: 5120, h: 2880 },
+    { id: 'suw', label: '32:9', w: 5120, h: 1440 },
     { id: 'custom', label: 'Personnalisée', w: 0, h: 0 }
   ];
 

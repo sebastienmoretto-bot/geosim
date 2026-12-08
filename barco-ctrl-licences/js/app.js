@@ -33,6 +33,13 @@
   if (!state || !Array.isArray(state.postes)) state = example();
   if (!state.ref) state.ref = { w: 1920, h: 1080 };
   if (!state.walls) state.walls = [];
+  function migrate(st) {
+    var known = function (o) { return RES.some(function (r) { return r.id === o.res; }); };
+    (st.postes || []).forEach(function (p) { (p.screens || []).forEach(function (sc) { if (!known(sc)) sc.res = 'custom'; }); });
+    (st.walls || []).forEach(function (w) { if (!known(w)) w.res = 'custom'; });
+    return st;
+  }
+  migrate(state);
 
   var save = function () { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* stockage indisponible */ } };
   var findPoste = function (id) { return state.postes.find(function (p) { return p.id === id; }); };
@@ -46,6 +53,7 @@
   var ICON = {
     trash: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg>',
     copy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3 10.5V3.5A1 1 0 0 1 4 2.5h6.5"/></svg>',
+    rotate: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="2.5" width="6" height="11" rx="1"/><path d="M2.5 9.5A6 6 0 0 1 4 4.6M2.5 9.5l-1-1.6M2.5 9.5l1.7-.8"/></svg>',
     x: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
   };
 
@@ -90,9 +98,10 @@
     return '<div class="tiles" style="grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr)">' + html + '</div>';
   }
   function monitor(s) {
-    var w = C.int(s.w, 1), h = C.int(s.h, 1), a = w / h;
+    var w = C.int(s.w, 1), h = C.int(s.h, 1);
+    var a = s.rot ? h / w : w / h;
     var bw = 190, bh = bw / a;
-    if (bh > 100) { bh = 100; bw = bh * a; }
+    if (bh > 108) { bh = 108; bw = bh * a; }
     return '<div class="monitor"><div class="bezel" style="width:' + Math.round(bw) + 'px;height:' + Math.round(bh) + 'px">' +
       tileGrid(s.sources, a, 36) + '<span class="res-tag">' + nf.format(C.hdOf(w, h, state.ref)) + ' HD</span></div><div class="stand"></div></div>';
   }
@@ -145,7 +154,9 @@
       var screens = p.screens.map(function (s, j) {
         var b = 'screen:' + p.id + ':' + s.id;
         return '<div class="screen" data-screen="' + s.id + '">' +
-          '<div class="s-top"><b>Écran ' + (j + 1) + '</b><button class="icon-btn danger" data-act="delScreen" data-p="' + p.id + '" data-s="' + s.id + '" title="Retirer l\'écran ' + (j + 1) + '" aria-label="Retirer l\'écran ' + (j + 1) + '">' + ICON.x + '</button></div>' +
+          '<div class="s-top"><b>Écran ' + (j + 1) + (s.rot ? ' <em class="portrait">portrait</em>' : '') + '</b><span class="s-tools">' +
+          '<button class="icon-btn rot' + (s.rot ? ' on' : '') + '" data-act="rotScreen" data-p="' + p.id + '" data-s="' + s.id + '" aria-pressed="' + !!s.rot + '" title="Pivoter l\'écran ' + (j + 1) + ' (paysage / portrait)" aria-label="Pivoter l\'écran ' + (j + 1) + '">' + ICON.rotate + '</button>' +
+          '<button class="icon-btn danger" data-act="delScreen" data-p="' + p.id + '" data-s="' + s.id + '" title="Retirer l\'écran ' + (j + 1) + '" aria-label="Retirer l\'écran ' + (j + 1) + '">' + ICON.x + '</button></span></div>' +
           '<div class="preview" data-preview>' + monitor(s) + '</div>' +
           resPicker(b + ':res', s, 'Résolution de l\'écran ' + (j + 1)) +
           '<div class="s-row"><span class="inline-field">Sources</span>' + stepper(b + ':sources', s.sources, 0, 'sources de l\'écran ' + (j + 1)) + '</div>' +
@@ -338,6 +349,10 @@
         var prev = p.screens[p.screens.length - 1];
         p.screens.push(prev ? Object.assign({}, prev, { id: uid() }) : screenOf('fhd', 1)); commit('full'); return;
       }
+      case 'rotScreen': {
+        var sr = p.screens.find(function (x) { return x.id === btn.dataset.s; });
+        sr.rot = !sr.rot; commit('full'); return;
+      }
       case 'delScreen':
         snapshot(); p.screens = p.screens.filter(function (s) { return s.id !== btn.dataset.s; }); commit('full'); toast('Écran retiré', true); return;
       case 'addWall':
@@ -383,7 +398,7 @@
       var s = JSON.parse(txt);
       if (!Array.isArray(s.postes)) throw new Error('format');
       s.ref = s.ref || { w: 1920, h: 1080 }; s.walls = s.walls || [];
-      state = s; commit('full'); toast('Configuration importée');
+      state = migrate(s); commit('full'); toast('Configuration importée');
     }).catch(function () { toast('Ce fichier n\'est pas une configuration valide. Choisissez un fichier exporté depuis cet outil.'); });
     e.target.value = '';
   });
