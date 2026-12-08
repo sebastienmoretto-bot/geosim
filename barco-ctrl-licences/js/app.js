@@ -56,11 +56,17 @@
       '<input type="number" inputmode="numeric" min="' + min + '" value="' + C.int(value, min) + '" data-bind="' + bind + '" aria-label="' + esc(label) + '">' +
       '<button type="button" data-act="step" data-bind="' + bind + '" data-d="1" aria-label="Augmenter ' + esc(label) + '">+</button></div>';
   }
-  function resSelect(bind, current, label) {
-    return '<select data-bind="' + bind + '" aria-label="' + esc(label) + '">' + RES.map(function (r) {
-      var txt = r.id === 'custom' ? r.label + '…' : r.label + ' — ' + r.w + '×' + r.h;
-      return '<option value="' + r.id + '"' + (r.id === current ? ' selected' : '') + '>' + txt + '</option>';
-    }).join('') + '</select>';
+  function resPicker(bind, obj, label) {
+    var quick = [['fhd', 'Full HD'], ['uhd', '4K']];
+    var other = obj.res !== 'fhd' && obj.res !== 'uhd';
+    return '<div class="res-pick" role="group" aria-label="' + esc(label) + '">' + quick.map(function (q) {
+      return '<button type="button" class="chip' + (obj.res === q[0] ? ' on' : '') + '" data-act="setRes" data-bind="' + bind + '" data-res="' + q[0] + '" aria-pressed="' + (obj.res === q[0]) + '">' + q[1] + '</button>';
+    }).join('') +
+      '<select class="chip' + (other ? ' on' : '') + '" data-bind="' + bind + '" aria-label="Autre résolution">' +
+      (other ? '' : '<option value="" selected>Autre…</option>') +
+      RES.filter(function (r) { return r.id !== 'fhd' && r.id !== 'uhd'; }).map(function (r) {
+        return '<option value="' + r.id + '"' + (r.id === obj.res ? ' selected' : '') + '>' + (r.id === 'custom' ? 'Perso…' : r.label + (r.id === obj.res ? '' : ' (' + r.w + '×' + r.h + ')')) + '</option>';
+      }).join('') + '</select></div>' + customRes(bind.replace(/:res$/, ''), obj);
   }
   function customRes(prefix, obj) {
     if (obj.res !== 'custom') return '';
@@ -88,7 +94,7 @@
     var bw = 190, bh = bw / a;
     if (bh > 100) { bh = 100; bw = bh * a; }
     return '<div class="monitor"><div class="bezel" style="width:' + Math.round(bw) + 'px;height:' + Math.round(bh) + 'px">' +
-      tileGrid(s.sources, a, 36) + '<span class="res-tag">' + w + '×' + h + '</span></div><div class="stand"></div></div>';
+      tileGrid(s.sources, a, 36) + '<span class="res-tag">' + nf.format(C.hdOf(w, h, state.ref)) + ' HD</span></div><div class="stand"></div></div>';
   }
   // Fenêtres de sources calées sur la grille des dalles (chaque dalle est subdivisée si besoin)
   function wallSources(n, cols, rows) {
@@ -118,20 +124,22 @@
 
   /* ---------- Rendu ---------- */
   function posteFoot(p, r) {
-    var parts = r.perScreen.map(function (x) { return nf.format(x); }).join(' + ') || '0';
-    return '<span>HD par poste</span><span class="calc">' + parts + ' = ' + nf.format(r.hdRaw) + ' → <b>' + r.hdUnit + '</b></span>' +
-      '<span>× ' + r.count + ' poste' + (r.count > 1 ? 's' : '') + '</span><span class="spacer"></span>' +
+    var rounded = Math.abs(r.hdRaw - r.hdUnit) > 1e-6;
+    return '<span><b class="calc">' + r.hdUnit + '</b> HD out par poste' + (rounded ? ' <em class="round">(' + nf.format(r.hdRaw) + ' arrondi)</em>' : '') +
+      ' × <b class="calc">' + r.count + '</b> poste' + (r.count > 1 ? 's' : '') + '</span><span class="spacer"></span>' +
       '<span class="pill hd">' + r.hdTotal + ' HD out</span><span class="pill view">' + r.viewTotal + ' View</span>';
   }
   function wallFoot(r) {
-    return '<span>HD du mur</span><span class="calc">' + r.tiles + ' dalle' + (r.tiles > 1 ? 's' : '') + ' × ' + nf.format(r.tileHd) + ' = ' + nf.format(r.hdRaw) + ' → <b>' + r.hdTotal + '</b></span>' +
+    var rounded = Math.abs(r.hdRaw - r.hdTotal) > 1e-6;
+    return '<span><b class="calc">' + r.tiles + '</b> dalle' + (r.tiles > 1 ? 's' : '') + ' de ' + nf.format(r.tileHd) + ' HD' + (rounded ? ' <em class="round">(' + nf.format(r.hdRaw) + ' arrondi)</em>' : '') + '</span>' +
       '<span class="spacer"></span><span class="pill hd">' + r.hdTotal + ' HD out</span><span class="pill view">' + r.viewTotal + ' View</span>';
   }
 
   function renderPostes() {
     var res = C.calcAll(state);
     var el = $('#postes');
-    if (!state.postes.length) { el.innerHTML = '<div class="empty-state">Aucun poste opérateur. Ajoutez un type de poste pour commencer.</div>'; return; }
+    var addBtn = '<button class="add-card" data-act="addPoste"><b>+</b> Ajouter un type de poste</button>';
+    if (!state.postes.length) { el.innerHTML = addBtn; return; }
     el.innerHTML = state.postes.map(function (p, i) {
       var r = res.postes[i];
       var screens = p.screens.map(function (s, j) {
@@ -139,26 +147,26 @@
         return '<div class="screen" data-screen="' + s.id + '">' +
           '<div class="s-top"><b>Écran ' + (j + 1) + '</b><button class="icon-btn danger" data-act="delScreen" data-p="' + p.id + '" data-s="' + s.id + '" title="Retirer l\'écran ' + (j + 1) + '" aria-label="Retirer l\'écran ' + (j + 1) + '">' + ICON.x + '</button></div>' +
           '<div class="preview" data-preview>' + monitor(s) + '</div>' +
-          resSelect(b + ':res', s.res, 'Résolution de l\'écran ' + (j + 1)) + customRes(b, s) +
+          resPicker(b + ':res', s, 'Résolution de l\'écran ' + (j + 1)) +
           '<div class="s-row"><span class="inline-field">Sources</span>' + stepper(b + ':sources', s.sources, 0, 'sources de l\'écran ' + (j + 1)) + '</div>' +
-          '<div class="s-row"><span class="inline-field">Équivalent</span><span class="s-hd" data-shd>' + nf.format(r.perScreen[j]) + ' HD</span></div>' +
           '</div>';
       }).join('');
       return '<article class="card" data-poste="' + p.id + '">' +
         '<div class="card-head"><input class="name" value="' + esc(p.name) + '" data-bind="poste:' + p.id + ':name" aria-label="Nom du type de poste">' +
-        '<span class="inline-field">Nombre de postes</span>' + stepper('poste:' + p.id + ':count', p.count, 0, 'nombre de postes') +
+        '<span class="inline-field count-label">Nombre de postes</span>' + stepper('poste:' + p.id + ':count', p.count, 0, 'nombre de postes') +
         '<button class="icon-btn" data-act="dupPoste" data-p="' + p.id + '" title="Dupliquer ce type de poste" aria-label="Dupliquer">' + ICON.copy + '</button>' +
         '<button class="icon-btn danger" data-act="delPoste" data-p="' + p.id + '" title="Supprimer ce type de poste" aria-label="Supprimer">' + ICON.trash + '</button></div>' +
         '<div class="card-body"><div class="desk">' + screens +
         '<button class="add-screen" data-act="addScreen" data-p="' + p.id + '"><b>+</b>Ajouter un écran</button></div></div>' +
         '<div class="card-foot" data-foot>' + posteFoot(p, r) + '</div></article>';
-    }).join('');
+    }).join('') + addBtn;
   }
 
   function renderWalls() {
     var res = C.calcAll(state);
     var el = $('#walls');
-    if (!state.walls.length) { el.innerHTML = '<div class="empty-state">Aucun mur d\'image. Ajoutez-en un si le projet en comporte.</div>'; return; }
+    var addBtn = '<button class="add-card wall" data-act="addWall"><b>+</b> Ajouter un mur d\'image</button>';
+    if (!state.walls.length) { el.innerHTML = addBtn; return; }
     el.innerHTML = state.walls.map(function (wl, i) {
       var b = 'wall:' + wl.id;
       return '<article class="card" data-wall="' + wl.id + '">' +
@@ -170,14 +178,19 @@
         '<div class="wall-fields">' +
         '<div class="two"><label class="field"><span>Colonnes</span>' + stepper(b + ':cols', wl.cols, 1, 'colonnes') + '</label>' +
         '<label class="field"><span>Lignes</span>' + stepper(b + ':rows', wl.rows, 1, 'lignes') + '</label></div>' +
-        '<div class="field"><span>Résolution d\'une dalle</span>' + resSelect(b + ':res', wl.res, 'Résolution d\'une dalle') + customRes(b, wl) + '</div>' +
+        '<div class="field"><span>Résolution d\'une dalle</span>' + resPicker(b + ':res', wl, 'Résolution d\'une dalle') + '</div>' +
         '<div class="field"><span>Sources affichées sur le mur</span>' + stepper(b + ':sources', wl.sources, 0, 'sources du mur') + '</div>' +
         '</div></div></div>' +
         '<div class="card-foot" data-foot>' + wallFoot(res.walls[i]) + '</div></article>';
-    }).join('');
+    }).join('') + addBtn;
   }
 
   var last = { hd: null, view: null };
+  var fold = { detail: false, rules: false };
+  document.addEventListener('toggle', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-fold');
+    if (k) fold[k] = e.target.open;
+  }, true);
   function renderResults() {
     var res = C.calcAll(state), t = res.totals;
     var pct = function (a, b) { return b ? (a / b * 100) : 0; };
@@ -202,17 +215,16 @@
       '<div class="print-head"><h1>' + esc(state.project || 'Configuration Barco CTRL') + '</h1><p>Calcul des sorties HD et des licences View · ' + new Date().toLocaleDateString('fr-FR') + '</p></div>' +
       kpi('hd', 'Sorties HD (HD out)', t.hd, t.hdPostes, t.hdWalls) +
       kpi('view', 'Licences View', t.view, t.viewPostes, t.viewWalls) +
-      '<div class="box"><div class="stats"><div><span>Postes</span><b>' + t.nbPostes + '</b></div><div><span>Écrans postes</span><b>' + t.nbScreens + '</b></div><div><span>Murs</span><b>' + state.walls.length + '</b></div></div></div>' +
-      '<div class="box"><h3>Détail du calcul</h3><table class="detail"><thead><tr><th>Élément</th><th>HD brut</th><th>HD out</th><th>View</th></tr></thead><tbody>' +
+      '<details class="box" data-fold="detail"' + (fold.detail ? ' open' : '') + '><summary>Détail du calcul</summary><table class="detail"><thead><tr><th>Élément</th><th>HD brut</th><th>HD out</th><th>View</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">Rien à calculer</td></tr>') +
-      '</tbody><tfoot><tr><td>Total</td><td></td><td class="c-hd">' + t.hd + '</td><td class="c-view">' + t.view + '</td></tr></tfoot></table></div>' +
-      '<div class="box"><h3>Règles de calcul</h3><div class="rules">' +
+      '</tbody><tfoot><tr><td>Total</td><td></td><td class="c-hd">' + t.hd + '</td><td class="c-view">' + t.view + '</td></tr></tfoot></table></details>' +
+      '<details class="box" data-fold="rules"' + (fold.rules ? ' open' : '') + '><summary>Règles de calcul <span class="sum-ref">1 HD = ' + C.int(state.ref.w) + '×' + C.int(state.ref.h) + '</span></summary><div class="rules">' +
       '<div class="ref"><span>Référence :</span><b>1 sortie HD =</b><span class="custom-res"><input type="number" min="1" value="' + C.int(state.ref.w) + '" data-bind="ref:w" aria-label="Largeur de référence"><span>×</span><input type="number" min="1" value="' + C.int(state.ref.h) + '" data-bind="ref:h" aria-label="Hauteur de référence"></span>' +
       '<span>' + (refPreset ? '(' + refPreset.label + ')' : '') + '</span></div>' +
       '<ul><li>Un écran vaut <code>pixels ÷ pixels de référence</code> : Full HD = 1, 4K = 4, QHD = 1,78.</li>' +
       '<li>On additionne les écrans d\'un poste, puis on <b>arrondit au supérieur, par poste</b>.</li>' +
       '<li>Un mur d\'image compte comme un seul poste.</li>' +
-      '<li>1 source affichée = 1 licence View, même si la source est affichée ailleurs.</li></ul></div></div>';
+      '<li>1 source affichée = 1 licence View, même si la source est affichée ailleurs.</li></ul></div></details>';
 
     ['hd', 'view'].forEach(function (k) {
       if (last[k] !== null && last[k] !== t[k]) {
@@ -232,7 +244,6 @@
       p.screens.forEach(function (s, j) {
         var sc = $('[data-screen="' + s.id + '"]', card); if (!sc) return;
         $('[data-preview]', sc).innerHTML = monitor(s);
-        $('[data-shd]', sc).textContent = nf.format(res.postes[i].perScreen[j]) + ' HD';
       });
     });
     state.walls.forEach(function (wl, i) {
@@ -291,7 +302,7 @@
   });
   document.addEventListener('change', function (e) {
     var b = e.target.getAttribute('data-bind');
-    if (!b) return;
+    if (!b || (e.target.tagName === 'SELECT' && !e.target.value)) return;
     var mode = setBind(b, e.target.value);
     if (e.target.tagName === 'SELECT') commit('full');
     else if (mode === 'refresh') commit('refresh');
@@ -304,6 +315,7 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-act]'); if (!btn) return;
     var act = btn.getAttribute('data-act');
+    var menu = btn.closest('details.menu'); if (menu) menu.open = false;
     var p = btn.dataset.p && findPoste(btn.dataset.p);
     switch (act) {
       case 'step': {
@@ -341,6 +353,7 @@
         if (!confirm('Supprimer le mur « ' + wd.name + ' » ?')) return;
         state.walls.splice(state.walls.indexOf(wd), 1); commit('full'); return;
       }
+      case 'setRes': setBind(btn.dataset.bind, btn.dataset.res); commit('full'); return;
       case 'print': window.print(); return;
       case 'export': {
         var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -374,6 +387,11 @@
     el.textContent = msg; el.classList.add('on');
     clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('on'); }, 2600);
   }
+
+  // À l'impression, le détail et les règles sont toujours dépliés
+  var saved = null;
+  window.addEventListener('beforeprint', function () { saved = Object.assign({}, fold); fold.detail = fold.rules = true; renderResults(); });
+  window.addEventListener('afterprint', function () { if (saved) { fold = saved; saved = null; renderResults(); } });
 
   renderAll();
 })();

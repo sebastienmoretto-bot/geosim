@@ -23,10 +23,15 @@
     <input id="projectName" type="text" placeholder="ex. CTRL — Salle de supervision" autocomplete="off">
   </label>
   <div class="actions">
-    <button class="btn ghost" data-act="export" title="Enregistrer la configuration dans un fichier">Exporter</button>
-    <label class="btn ghost" title="Ouvrir une configuration enregistrée">Importer<input id="importFile" type="file" accept="application/json,.json" hidden></label>
-    <button class="btn ghost" data-act="reset" title="Repartir d'une configuration d'exemple">Réinitialiser</button>
     <button class="btn primary" data-act="print">Imprimer / PDF</button>
+    <details class="menu">
+      <summary class="btn ghost" title="Plus d'actions" aria-label="Plus d'actions">⋯</summary>
+      <div class="menu-list">
+        <button data-act="export">Exporter la configuration</button>
+        <label>Importer une configuration<input id="importFile" type="file" accept="application/json,.json" hidden></label>
+        <button data-act="reset">Repartir de l'exemple</button>
+      </div>
+    </details>
   </div>
 </header>
 
@@ -35,7 +40,6 @@
     <section class="section">
       <div class="sec-head">
         <h2><span class="dot hd"></span>Postes opérateurs</h2>
-        <button class="btn add" data-act="addPoste">+ Type de poste</button>
       </div>
       <div id="postes" class="stack"></div>
     </section>
@@ -43,7 +47,6 @@
     <section class="section">
       <div class="sec-head">
         <h2><span class="dot wall"></span>Murs d'image</h2>
-        <button class="btn add" data-act="addWall">+ Mur d'image</button>
       </div>
       <div id="walls" class="stack"></div>
     </section>

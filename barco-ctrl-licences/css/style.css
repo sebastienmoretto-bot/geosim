@@ -195,7 +195,7 @@ select { height: 34px; padding: 0 30px 0 10px; border: 1px solid var(--line-2); 
 @media (max-width: 720px) {
   .top { flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
   .project { order: 3; max-width: none; flex-basis: 100%; }
-  .actions .ghost { display: none; }
+  .actions { gap: 6px; }
   .layout { padding: 16px; }
   .results { grid-template-columns: minmax(0, 1fr); }
   .top { position: static; }
@@ -206,3 +206,41 @@ select { height: 34px; padding: 0 30px 0 10px; border: 1px solid var(--line-2); 
 .overlay-tiles .more { color: var(--wall); background: color-mix(in srgb, var(--wall) 18%, transparent); }
 .wall-frame .tiles.empty { height: 100%; display: grid; }
 .field .stepper { align-self: flex-start; }
+
+/* ---- Simplification UX ---- */
+.res-pick { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: var(--panel-3); border: 1px solid var(--line-2); }
+.res-pick .chip { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.res-pick .chip:hover { color: var(--text); }
+.res-pick .chip.on { background: var(--hd); color: #04121f; font-weight: 600; }
+.res-pick select.chip { flex: 1.3; padding: 0 22px 0 8px; background-position: right 7px center; text-overflow: ellipsis; }
+.res-pick select.chip.on { background-color: var(--hd); }
+.res-pick select.chip option { background: var(--panel-2); color: var(--text); }
+.screen .res-tag, .monitor .res-tag { color: var(--hd); font-size: 10.5px; }
+.card-foot .calc { font-size: 14px; }
+.card-foot .round { font-style: normal; color: var(--faint); font-size: 12px; }
+.count-label { color: var(--text); font-weight: 500; }
+.add-card { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border: 1px dashed var(--line-2); border-radius: var(--r); background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.add-card b { font-size: 20px; font-weight: 400; }
+.add-card:hover { color: var(--hd); border-color: var(--hd); background: color-mix(in srgb, var(--hd) 6%, transparent); }
+.add-card.wall:hover { color: var(--wall); border-color: var(--wall); background: color-mix(in srgb, var(--wall) 6%, transparent); }
+details.box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #c7d2de; font-weight: 600; }
+details.box > summary::-webkit-details-marker { display: none; }
+details.box > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+details.box[open] > summary::after { transform: rotate(-135deg); }
+details.box[open] > summary { margin-bottom: 14px; }
+.sum-ref { text-transform: none; letter-spacing: 0; font: 500 12px var(--mono); color: var(--hd); }
+details.menu { position: relative; }
+details.menu > summary { list-style: none; width: 34px; padding: 0; font-size: 18px; }
+details.menu > summary::-webkit-details-marker { display: none; }
+.menu-list { position: absolute; right: 0; top: 40px; min-width: 240px; padding: 6px; display: flex; flex-direction: column; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.menu-list button, .menu-list label { text-align: left; padding: 9px 12px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-size: 13.5px; }
+.menu-list button:hover, .menu-list label:hover { background: var(--panel-3); }
+@media print {
+  details.box { display: block; }
+  details.box > summary::after, details.menu { display: none; }
+  .res-pick { border: 0; background: none; }
+  .res-pick .chip:not(.on) { display: none; }
+  .add-card { display: none; }
+}
+.res-pick .chip { white-space: nowrap; }
+.screen { width: 250px; }
