@@ -333,14 +333,13 @@
         state.postes.splice(state.postes.indexOf(p) + 1, 0, cp); commit('full'); toast('Type de poste dupliqué'); return;
       }
       case 'delPoste':
-        if (!confirm('Supprimer le type de poste « ' + p.name + ' » ?')) return;
-        state.postes.splice(state.postes.indexOf(p), 1); commit('full'); return;
+        snapshot(); state.postes.splice(state.postes.indexOf(p), 1); commit('full'); toast('« ' + p.name + ' » supprimé', true); return;
       case 'addScreen': {
         var prev = p.screens[p.screens.length - 1];
         p.screens.push(prev ? Object.assign({}, prev, { id: uid() }) : screenOf('fhd', 1)); commit('full'); return;
       }
       case 'delScreen':
-        p.screens = p.screens.filter(function (s) { return s.id !== btn.dataset.s; }); commit('full'); return;
+        snapshot(); p.screens = p.screens.filter(function (s) { return s.id !== btn.dataset.s; }); commit('full'); toast('Écran retiré', true); return;
       case 'addWall':
         state.walls.push({ id: uid(), name: 'Mur d\'image', cols: 3, rows: 2, res: 'fhd', w: 1920, h: 1080, sources: 6 });
         commit('full'); focusLast('#walls .card .name'); return;
@@ -350,12 +349,22 @@
       }
       case 'delWall': {
         var wd = findWall(btn.dataset.w);
-        if (!confirm('Supprimer le mur « ' + wd.name + ' » ?')) return;
-        state.walls.splice(state.walls.indexOf(wd), 1); commit('full'); return;
+        snapshot(); state.walls.splice(state.walls.indexOf(wd), 1); commit('full'); toast('« ' + wd.name + ' » supprimé', true); return;
       }
       case 'setRes': setBind(btn.dataset.bind, btn.dataset.res); commit('full'); return;
-      case 'print': window.print(); return;
+      case 'print':
+        if (framed) { toast('L\'impression n\'est pas disponible dans cet aperçu. Ouvrez index.html en local pour imprimer.'); return; }
+        window.print(); return;
+      case 'undo':
+        if (undoState) { state = undoState; undoState = null; commit('full'); toast('Suppression annulée'); }
+        return;
       case 'export': {
+        if (framed) {
+          navigator.clipboard.writeText(JSON.stringify(state, null, 2))
+            .then(function () { toast('Configuration copiée dans le presse-papiers'); })
+            .catch(function () { toast('La copie a échoué dans cet aperçu. Ouvrez index.html en local pour exporter.'); });
+          return;
+        }
         var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -364,8 +373,7 @@
         toast('Configuration exportée'); return;
       }
       case 'reset':
-        if (!confirm('Remplacer la configuration actuelle par l\'exemple ?')) return;
-        state = example(); commit('full'); toast('Configuration réinitialisée'); return;
+        snapshot(); state = example(); commit('full'); toast('Exemple rechargé', true); return;
     }
   });
 
@@ -381,11 +389,14 @@
   });
 
   function focusLast(sel) { var els = $$(sel); var el = els[els.length - 1]; if (el) { el.focus(); el.select(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
-  var tt;
-  function toast(msg) {
+  var tt, undoState = null;
+  var framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  function snapshot() { undoState = JSON.parse(JSON.stringify(state)); }
+  function toast(msg, undoable) {
     var el = $('.toast') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'toast', role: 'status' }));
-    el.textContent = msg; el.classList.add('on');
-    clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('on'); }, 2600);
+    el.innerHTML = esc(msg) + (undoable ? ' <button class="toast-undo" data-act="undo">Annuler</button>' : '');
+    el.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('on'); }, undoable ? 6000 : 2600);
   }
 
   // À l'impression, le détail et les règles sont toujours dépliés

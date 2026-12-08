@@ -2,7 +2,7 @@
 
 Configurateur pour chiffrer les **sorties HD (HD out)** et les **licences View** d'un projet Barco CTRL.
 
-100 % statique : ouvrez `index.html` dans votre navigateur (double-clic). Rien à installer, aucun serveur.
+100 % statique et **hors connexion** : ouvrez `index.html` dans votre navigateur (double-clic). Rien à installer, aucun serveur, aucun accès Internet (les polices sont incluses dans `fonts/`).
 
 ## Utilisation
 
