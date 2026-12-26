@@ -106,7 +106,7 @@
     const manque = [d.kg == null && 'le poids', d.watt == null && 'la consommation'].filter(Boolean);
     if (manque.length) a('info', `Catalogue : ${manque.join(' et ')} de la dalle ${d.nom} à renseigner.`);
     if (!d.ok) a('info', `Catalogue : valeurs de la dalle ${d.nom} à confirmer.`);
-    if (!c.ok) a('info', 'Catalogue : capacités des équipements CTRL à confirmer (décodage 4K, passerelles, serveurs).');
+    if (!c.ok) a('info', 'Catalogue : nombre de passerelles et de serveurs CTRL à confirmer.');
     return { mur, postes, totaux: t, eq, places, alertes: al, geo: g };
   }
   root.Calc = { RES, REF, EP, PROF, FOND, nf, s, calculer, placer, geoMur, face, tailleEcran, rangeesEcrans, largeurPoste, dalleDe };

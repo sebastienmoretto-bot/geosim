@@ -12,9 +12,12 @@ Double-cliquez sur `index.html` (Chrome ou Edge). Rien à installer, aucune conn
 - **Enregistrer le fichier** crée une sauvegarde `.json`, à ranger dans votre dossier client. Vider les données du navigateur efface la copie automatique, pas ce fichier.
 - Ce dépôt est public : n'y déposez jamais un fichier d'affaire.
 
+## Règle confirmée
+
+Un décodeur SAN-050 alimente un seul écran 4K, ou jusqu'à 4 écrans Full HD.
+
 ## À confirmer dans le catalogue
 
-- **Décodeur SAN-050** : 4 HD par défaut, soit un décodeur par écran 4K.
 - **Passerelles et serveurs** : un de chaque par défaut.
 - **Dalle 55"** : 22 kg et 150 W. **Dalle 27"** : consommation à renseigner.
 

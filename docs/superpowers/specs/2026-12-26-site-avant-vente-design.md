@@ -63,14 +63,13 @@ Onglets :
 - Caméras IP : reliées directement au réseau.
 - Passerelle : 1 s'il y a au moins une session VDI ou une page web.
 - Serveur CTRL : 1.
-- Décodeurs SAN-050 : pour le mur et pour chaque poste, le plus grand de (HD ÷ 4) et (écrans ou dalles ÷ 4), arrondi au supérieur.
+- Décodeurs SAN-050 : pour le mur et pour chaque poste, le plus grand de (HD ÷ 4) et (écrans ou dalles ÷ 4), arrondi au supérieur. Un décodeur alimente donc un seul écran 4K (confirmé par l'utilisateur).
 
 **Alertes** : mur plus haut ou plus large que la salle, poste trop près du mur, postes qui ne tiennent pas dans la salle, valeur de catalogue manquante ou à vérifier.
 
 ## À confirmer par l'utilisateur
 
 L'outil affiche ces points « à confirmer » et ils se modifient dans le catalogue :
-- capacité d'un décodeur en 4K : par défaut 4 HD, soit un décodeur par écran 4K ;
 - nombre de passerelles et de serveurs selon la taille du projet ;
 - valeurs de la dalle 55" : par défaut 22 kg, 150 W, Full HD, bord 3,5 mm ;
 - valeurs de la dalle 27" : 4,5 kg, 2560 × 1440, sans bord ; consommation à renseigner.

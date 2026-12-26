@@ -21,6 +21,10 @@ test('un écran 4K demande un décodeur ; la capacité se règle', () => {
   assert.equal(C.calculer(avec(p)).postes[0].decUnit, 2);
   assert.equal(C.calculer(avec(a => { p(a); a.cat.decHD = 8; })).postes[0].decUnit, 1);
 });
+test('un décodeur par dalle 4K sur le mur', () => {
+  const r = C.calculer(avec(a => { Object.assign(a.cat.dalles[0], { px: 3840, py: 2160 }); }));
+  assert.deepEqual([r.mur.n, r.mur.dec], [8, 8]);
+});
 test('encodeurs par PC et passerelle', () => {
   const e = C.calculer(avec(a => { a.sources = { pc: 3, hdmi: 3, cam: 5, vdi: 0, web: 0 }; })).eq;
   assert.deepEqual([e.enc, e.pass, e.srv], [6, 0, 1]);
