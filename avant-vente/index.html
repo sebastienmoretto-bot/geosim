@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avant-vente</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230b5cab' d='M1 2h6v5H1zM9 2h6v5H9zM1 9h6v5H1zM9 9h6v5H9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main id="accueil" hidden></main>
+  <div id="affaire" hidden>
+    <header class="haut">
+      <button id="retour">Toutes les affaires</button>
+      <h1 id="titre"></h1>
+      <span id="etat" role="status"></span>
+      <button data-act="catalogue">Catalogue</button>
+      <button data-act="fichier">Enregistrer le fichier</button>
+      <button class="fort" data-act="pdf">Dossier PDF</button>
+    </header>
+    <div class="corps">
+      <form id="saisie" aria-label="Saisie de l'affaire" autocomplete="off"></form>
+      <section class="vues">
+        <div role="tablist" aria-label="Documents" id="onglets">
+          <button role="tab" id="o-3d" aria-controls="v-3d">Plan 3D</button><button role="tab" id="o-schema" aria-controls="v-schema">Schéma</button><button role="tab" id="o-mur" aria-controls="v-mur">Mur d'images</button><button role="tab" id="o-lic" aria-controls="v-lic">Licences</button>
+        </div>
+        <div class="vue" role="tabpanel" id="v-3d" aria-labelledby="o-3d">
+          <div class="outils"><div class="groupe" role="group" aria-label="Point de vue"><button data-vue="angle">Vue d'angle</button><button data-vue="dessus">Dessus</button><button data-vue="face">Face au mur</button></div>
+            <label class="bouton">Mettre une image sur le mur<input type="file" id="image" accept="image/*"></label><button data-act="sansImage" id="sansImage" hidden>Retirer l'image</button><button data-act="replacer" id="replacer" hidden>Replacer les postes</button><button data-act="png3d" class="droite">Enregistrer en PNG</button></div>
+          <div class="cadre3d"><canvas id="cv" aria-label="Salle en 3D"></canvas><p id="sel" role="status"></p><p class="aide">Glisser : tourner. Molette : zoomer. Glisser un poste : le déplacer.</p></div>
+        </div>
+        <div class="vue" role="tabpanel" id="v-schema" aria-labelledby="o-schema"><div class="outils"><button data-act="svgSchema" class="droite">Enregistrer en SVG</button><button data-act="pngSchema">Enregistrer en PNG</button></div><div class="papier" id="schema"></div></div>
+        <div class="vue" role="tabpanel" id="v-mur" aria-labelledby="o-mur"><div class="outils"><button data-act="copieMur" class="droite">Copier la fiche</button><button data-act="pngMur">Enregistrer en PNG</button></div><div class="papier" id="mur"></div><div id="fiche"></div></div>
+        <div class="vue" role="tabpanel" id="v-lic" aria-labelledby="o-lic"></div>
+        <footer id="bilan"></footer>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="dossier"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="import" accept=".json,application/json" hidden>
+<script src="vendor/three/three.min.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/affaires.js"></script>
+<script src="js/dessins.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
