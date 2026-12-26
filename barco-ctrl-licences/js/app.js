@@ -205,11 +205,20 @@
   function renderResults() {
     var res = C.calcAll(state), t = res.totals;
     var pct = function (a, b) { return b ? (a / b * 100) : 0; };
-    var kpi = function (cls, label, val, p, w, unit) {
-      return '<div class="kpi ' + cls + '"><div class="k-label">' + label + '</div>' +
-        '<div class="k-value" data-k="' + cls + '">' + val + '</div>' +
-        '<div class="k-split"><div class="bar"><i class="b-postes" style="width:' + pct(p, val) + '%"></i><i class="b-walls" style="width:' + pct(w, val) + '%"></i></div>' +
-        '<div class="legend"><span class="lp">Postes <b>' + p + '</b></span><span class="lw">Murs <b>' + w + '</b></span></div></div></div>';
+    var k = function (cls, label, val, sw) {
+      return '<div class="' + cls + '"><b data-k="' + cls.replace('main ', '') + '">' + val + '</b><span>' + (sw ? '<i class="sw ' + sw + '"></i>' : '') + label + '</span></div>';
+    };
+    $('#kpi').innerHTML =
+      k('main hd', 'Sorties HD (HD out)', t.hd, 'hd') +
+      k('main view', 'Licences View', t.view, 'view') +
+      k('', 'Postes opérateurs', t.nbPostes) +
+      k('', 'Écrans de postes', t.nbScreens) +
+      k('', 'Murs d\'image', state.walls.length, 'wall');
+
+    var split = function (cls, label, val, p, w) {
+      return '<div class="split ' + cls + '"><div class="lab"><span>' + label + '</span><b>' + val + '</b></div>' +
+        '<div class="bar"><i class="b-post" style="width:' + pct(p, val) + '%"></i><i class="b-wall" style="width:' + pct(w, val) + '%"></i></div>' +
+        '<div class="legend"><span>Postes ' + p + '</span><span>Murs ' + w + '</span></div></div>';
     };
     var rows = state.postes.map(function (p, i) {
       var r = res.postes[i];
@@ -223,27 +232,47 @@
 
     var refPreset = RES.find(function (x) { return x.w === C.int(state.ref.w) && x.h === C.int(state.ref.h); });
     $('#results').innerHTML =
-      '<div class="print-head"><h1>' + esc(state.project || 'Configuration Barco CTRL') + '</h1><p>Calcul des sorties HD et des licences View · ' + new Date().toLocaleDateString('fr-FR') + '</p></div>' +
-      kpi('hd', 'Sorties HD (HD out)', t.hd, t.hdPostes, t.hdWalls) +
-      kpi('view', 'Licences View', t.view, t.viewPostes, t.viewWalls) +
-      '<details class="box" data-fold="detail"' + (fold.detail ? ' open' : '') + '><summary>Détail du calcul</summary><table class="detail"><thead><tr><th>Élément</th><th>HD brut</th><th>HD out</th><th>View</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">Rien à calculer</td></tr>') +
+      '<div class="print-head"><h1>' + esc(state.project || 'Configuration Barco CTRL') + '</h1><p>Sorties HD et licences View · ' + new Date().toLocaleDateString('fr-FR') + '</p></div>' +
+      '<h2>Bilan</h2>' +
+      split('hd', 'Sorties HD', t.hd, t.hdPostes, t.hdWalls) +
+      split('view', 'Licences View', t.view, t.viewPostes, t.viewWalls) +
+      '<details class="box" data-fold="detail"' + (fold.detail ? ' open' : '') + '><summary>Détail du calcul</summary><table class="detail"><thead><tr><th>Élément</th><th>HD brut</th><th>HD</th><th>View</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="4">Rien à calculer</td></tr>') +
       '</tbody><tfoot><tr><td>Total</td><td></td><td class="c-hd">' + t.hd + '</td><td class="c-view">' + t.view + '</td></tr></tfoot></table></details>' +
       '<details class="box" data-fold="rules"' + (fold.rules ? ' open' : '') + '><summary>Règles de calcul <span class="sum-ref">1 HD = ' + C.int(state.ref.w) + '×' + C.int(state.ref.h) + '</span></summary><div class="rules">' +
-      '<div class="ref"><span>Référence :</span><b>1 sortie HD =</b><span class="custom-res"><input type="number" min="1" value="' + C.int(state.ref.w) + '" data-bind="ref:w" aria-label="Largeur de référence"><span>×</span><input type="number" min="1" value="' + C.int(state.ref.h) + '" data-bind="ref:h" aria-label="Hauteur de référence"></span>' +
-      '<span>' + (refPreset ? '(' + refPreset.label + ')' : '') + '</span></div>' +
-      '<ul><li>Un écran vaut <code>pixels ÷ pixels de référence</code> : Full HD = 1, 4K = 4, QHD = 1,78.</li>' +
+      '<div class="ref"><b>1 sortie HD =</b><span class="custom-res"><input type="number" min="1" value="' + C.int(state.ref.w) + '" data-bind="ref:w" aria-label="Largeur de référence"><span>×</span><input type="number" min="1" value="' + C.int(state.ref.h) + '" data-bind="ref:h" aria-label="Hauteur de référence"></span>' +
+      '<span>' + (refPreset ? refPreset.label : '') + '</span></div>' +
+      '<ul><li>Un écran vaut <code>pixels ÷ pixels de référence</code> : Full HD = 1, 4K = 4, QHD = 1,78. Un écran en portrait compte pareil.</li>' +
       '<li>On additionne les écrans d\'un poste, puis on <b>arrondit au supérieur, par poste</b>.</li>' +
       '<li>Un mur d\'image compte comme un seul poste.</li>' +
       '<li>1 source affichée = 1 licence View, même si la source est affichée ailleurs.</li></ul></div></details>';
 
-    ['hd', 'view'].forEach(function (k) {
-      if (last[k] !== null && last[k] !== t[k]) {
-        var el = $('[data-k="' + k + '"]');
+    ['hd', 'view'].forEach(function (key) {
+      if (last[key] !== null && last[key] !== t[key]) {
+        var el = $('[data-k="' + key + '"]');
         el.classList.add('bump'); setTimeout(function () { el.classList.remove('bump'); }, 200);
       }
-      last[k] = t[k];
+      last[key] = t[key];
     });
+  }
+
+  /* ---------- Thème clair / sombre, mémorisé comme dans le simulateur de baie ---------- */
+  var THEME = 'ctrl-licences-theme';
+  function isDark() {
+    var c = document.getElementById('cs').content;
+    return c === 'dark' || (c !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function paintTheme() {
+    var d = isDark(), b = $('#theme');
+    b.querySelector('use').setAttribute('href', d ? '#i-sun' : '#i-moon');
+    b.querySelector('span').textContent = d ? 'Clair' : 'Sombre';
+    b.setAttribute('aria-label', d ? 'Passer en thème clair' : 'Passer en thème sombre');
+  }
+  function toggleTheme() {
+    var next = isDark() ? 'light' : 'dark';
+    document.getElementById('cs').content = next;
+    try { localStorage.setItem(THEME, next); } catch (e) { /* stockage indisponible */ }
+    paintTheme();
   }
 
   // Mise à jour légère pendant la saisie (garde le focus)
@@ -366,6 +395,7 @@
         var wd = findWall(btn.dataset.w);
         snapshot(); state.walls.splice(state.walls.indexOf(wd), 1); commit('full'); toast('« ' + wd.name + ' » supprimé', true); return;
       }
+      case 'theme': toggleTheme(); return;
       case 'setRes': setBind(btn.dataset.bind, btn.dataset.res); commit('full'); return;
       case 'print':
         if (framed) { toast('L\'impression n\'est pas disponible dans cet aperçu. Ouvrez index.html en local pour imprimer.'); return; }
@@ -419,5 +449,6 @@
   window.addEventListener('beforeprint', function () { saved = Object.assign({}, fold); fold.detail = fold.rules = true; renderResults(); });
   window.addEventListener('afterprint', function () { if (saved) { fold = saved; saved = null; renderResults(); } });
 
+  paintTheme();
   renderAll();
 })();
