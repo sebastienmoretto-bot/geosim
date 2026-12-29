@@ -4,6 +4,14 @@ Configurateur pour chiffrer les **sorties HD (HD out)** et les **licences View**
 
 100 % statique et **hors connexion** : ouvrez `index.html` dans votre navigateur (double-clic). Rien à installer, aucun serveur, aucun accès Internet (la police Figtree est incluse dans `fonts/`). Design repris du simulateur de baie 19 pouces : barre d'affaire sombre, bilan toujours visible, thème clair ou sombre (bouton dans l'en-tête).
 
+## Version en un seul fichier
+
+`calculateur-licences-ctrl.html` contient tout (style, code, police) : il suffit de copier ce seul fichier et de l'ouvrir. Après une modification du code, regénérez-le :
+
+```bash
+python3 barco-ctrl-licences/build-single.py
+```
+
 ## Utilisation
 
 - **Postes opérateurs** : créez un type de poste, indiquez combien il y en a, puis ajoutez ses écrans (résolution, orientation paysage ou portrait, nombre de sources affichées). Le bouton de copie duplique un type de poste.
